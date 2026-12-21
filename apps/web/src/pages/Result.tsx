@@ -88,42 +88,46 @@ export function Result() {
       </header>
 
       <main className="result">
-        {imageDataUrl ? (
-          <img className="result__image" src={imageDataUrl} alt={`Foto ${result.plantName}`} />
-        ) : (
-          <div className="result__image result__image--placeholder" aria-hidden="true" />
-        )}
+        <div className="result__overview">
+          {imageDataUrl ? (
+            <img className="result__image" src={imageDataUrl} alt={`Foto ${result.plantName}`} />
+          ) : (
+            <div className="result__image result__image--placeholder" aria-hidden="true" />
+          )}
 
-        <h2 className="result__name">{result.plantName}</h2>
+          <h2 className="result__name">{result.plantName}</h2>
 
-        <div className="result__status">
-          <span className={`badge badge--${tier}`}>{result.healthStatus}</span>
-          <span className="result__percentage">{result.healthPercentage}%</span>
+          <div className="result__status">
+            <span className={`badge badge--${tier}`}>{result.healthStatus}</span>
+            <span className="result__percentage">{result.healthPercentage}%</span>
+          </div>
+
+          {saveMutation.isError ? (
+            <p className="error-text" role="alert">
+              Gagal menyimpan ke riwayat.
+            </p>
+          ) : null}
+
+          <button
+            type="button"
+            className="btn btn--primary btn--block"
+            onClick={() => navigate("/home", { replace: true })}
+          >
+            Scan Tanaman Lain
+          </button>
         </div>
 
-        <SectionCard title="Ringkasan" content={result.summary} icon={<InfoIcon />} />
-        {result.possibleDisease ? (
-          <SectionCard title="Kemungkinan Penyakit" content={result.possibleDisease} icon={<WarningIcon />} />
-        ) : null}
-        {result.causes ? <SectionCard title="Penyebab" content={result.causes} icon={<SearchIcon />} /> : null}
-        {result.treatmentSteps ? (
-          <SectionCard title="Langkah Penanganan" content={result.treatmentSteps} icon={<BuildIcon />} />
-        ) : null}
-        {result.careTips ? <SectionCard title="Tips Perawatan" content={result.careTips} icon={<ThumbUpIcon />} /> : null}
-
-        {saveMutation.isError ? (
-          <p className="error-text" role="alert">
-            Gagal menyimpan ke riwayat.
-          </p>
-        ) : null}
-
-        <button
-          type="button"
-          className="btn btn--primary btn--block"
-          onClick={() => navigate("/home", { replace: true })}
-        >
-          Scan Tanaman Lain
-        </button>
+        <div className="result__sections">
+          <SectionCard title="Ringkasan" content={result.summary} icon={<InfoIcon />} />
+          {result.possibleDisease ? (
+            <SectionCard title="Kemungkinan Penyakit" content={result.possibleDisease} icon={<WarningIcon />} />
+          ) : null}
+          {result.causes ? <SectionCard title="Penyebab" content={result.causes} icon={<SearchIcon />} /> : null}
+          {result.treatmentSteps ? (
+            <SectionCard title="Langkah Penanganan" content={result.treatmentSteps} icon={<BuildIcon />} />
+          ) : null}
+          {result.careTips ? <SectionCard title="Tips Perawatan" content={result.careTips} icon={<ThumbUpIcon />} /> : null}
+        </div>
       </main>
     </div>
   );

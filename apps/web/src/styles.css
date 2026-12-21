@@ -17,8 +17,9 @@
   --radius-card: 16px;
   --radius-btn: 14px;
   --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.08);
-  --max-content: 480px;
-  --max-content-wide: 640px;
+  --max-content: 520px;
+  --max-content-tablet: 768px;
+  --max-content-wide: 1120px;
   --on-primary: #ffffff;
 }
 
@@ -217,7 +218,19 @@ body {
   align-items: center;
   justify-content: center;
   text-align: center;
+  gap: 24px;
+}
+
+.home__intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 12px;
+}
+
+.home__panel {
+  width: 100%;
+  max-width: 400px;
 }
 
 .home__hero {
@@ -242,7 +255,7 @@ body {
 .home__subtitle {
   color: var(--text-muted);
   line-height: 1.5;
-  max-width: 320px;
+  max-width: 360px;
   margin: 0;
 }
 
@@ -250,8 +263,71 @@ body {
   display: grid;
   gap: 14px;
   width: 100%;
-  max-width: 360px;
-  margin-top: 16px;
+}
+
+/* ---------- Modal Kamera (Desktop/Laptop) ---------- */
+
+.camera-modal__backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+
+.camera-modal {
+  width: 100%;
+  max-width: 560px;
+  display: grid;
+  gap: 16px;
+}
+
+.camera-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.camera-modal__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.camera-modal__close {
+  background: none;
+  border: 0;
+  font-size: 20px;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+.camera-modal__video {
+  width: 100%;
+  max-height: 60vh;
+  border-radius: 12px;
+  background: #000;
+  object-fit: cover;
+}
+
+.camera-modal__actions {
+  display: flex;
+  gap: 12px;
+}
+
+.camera-modal__actions .btn {
+  flex: 1;
+}
+
+.camera-modal__error {
+  display: grid;
+  gap: 14px;
 }
 
 /* ---------- Preview ---------- */
@@ -283,6 +359,18 @@ body {
 /* ---------- Result ---------- */
 
 .result {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.result__overview {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.result__sections {
   display: grid;
   gap: 16px;
   align-content: start;
@@ -497,27 +585,91 @@ body {
   cursor: pointer;
 }
 
-/* ---------- Responsive (desktop) ---------- */
+/* ---------- Responsive (Tablet & Desktop/Laptop) ---------- */
 
-@media (min-width: 720px) {
+@media (min-width: 640px) {
   .page {
-    max-width: var(--max-content-wide);
+    max-width: var(--max-content-tablet);
+    padding: 16px 24px calc(32px + env(safe-area-inset-bottom));
   }
 
-  .history {
-    max-width: var(--max-content-wide);
+  .preview {
+    max-width: 680px;
+    width: 100%;
+    margin: 0 auto;
   }
 
-  .history__item {
-    grid-template-columns: 1fr auto;
+  .preview__image {
+    max-height: 60vh;
+    object-fit: contain;
+  }
+
+  .history__list {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   }
 
   .history__item-main {
-    grid-template-columns: 88px 1fr;
+    grid-template-columns: 80px 1fr;
   }
 
   .history__thumb {
-    width: 88px;
-    height: 88px;
+    width: 80px;
+    height: 80px;
+  }
+}
+
+@media (min-width: 900px) {
+  .page {
+    max-width: var(--max-content-wide);
+    padding: 20px 32px calc(40px + env(safe-area-inset-bottom));
+  }
+
+  .topbar {
+    padding: 14px 20px;
+    margin-bottom: 28px;
+  }
+
+  .topbar__title {
+    font-size: 20px;
+  }
+
+  .home {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 48px;
+    text-align: left;
+    align-items: center;
+  }
+
+  .home__intro {
+    align-items: flex-start;
+  }
+
+  .home__title {
+    font-size: 36px;
+  }
+
+  .home__subtitle {
+    font-size: 17px;
+    max-width: 460px;
+  }
+
+  .home__panel {
+    max-width: none;
+  }
+
+  .result {
+    grid-template-columns: 360px 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+
+  .result__overview {
+    position: sticky;
+    top: 20px;
+  }
+
+  .result__image {
+    height: 260px;
   }
 }
