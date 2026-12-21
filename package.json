@@ -1,0 +1,21 @@
+{
+  "name": "RimbunID-web",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "dev": "pnpm --filter @rimbunid/shared build && concurrently -k -n api,web -c green,cyan \"pnpm --filter @rimbunid/api dev\" \"pnpm --filter @rimbunid/web dev\"",
+    "test": "pnpm -r --no-bail test",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "e2e": "pnpm e2e:prepare && pnpm --filter @rimbunid/web e2e",
+    "e2e:prepare": "pnpm -r build"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
