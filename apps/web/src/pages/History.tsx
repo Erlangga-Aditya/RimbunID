@@ -1,5 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { normalizeHealthStatus } from "@rimbunid/shared";
 import { useNavigate } from "react-router";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { tierOf, formatDate } from "@/domain/health";
 import { Spinner } from "@/components/Spinner";
 import { BackIcon, TrashIcon } from "@/components/icons";
@@ -36,6 +38,7 @@ export function History() {
         </button>
         <span className="topbar__title">Riwayat</span>
         <span className="topbar__spacer" />
+        <ThemeToggle />
       </header>
 
       <main className="history">
@@ -47,6 +50,7 @@ export function History() {
           <ul className="history__list">
             {history.map((item) => {
               const tier = tierOf(item.healthPercentage);
+              const status = normalizeHealthStatus(item.healthStatus, item.healthPercentage);
               const isDeletingThis =
                 deleteMutation.isPending && deleteMutation.variables === item.id;
               return (
@@ -68,7 +72,7 @@ export function History() {
                     <div className="history__meta">
                       <strong className="history__name">{item.plantName}</strong>
                       <span className={`badge badge--${tier}`}>
-                        {item.healthStatus} ({item.healthPercentage}%)
+                        {status} ({item.healthPercentage}%)
                       </span>
                       <time className="history__date" dateTime={new Date(item.createdAt).toISOString()}>
                         {formatDate(item.createdAt)}

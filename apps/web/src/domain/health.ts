@@ -1,31 +1,7 @@
-/**
- * Logika domain murni (tanpa dependensi framework) — selalu deterministik
- * dan mudah diuji.
- */
-export type HealthTier = "sehat" | "perawatan" | "kritis";
+import { tierOf, tierLabel, type HealthTier } from "@rimbunid/shared";
 
-/**
- * Tiga tingkatan kesehatan:
- *  - sehat:     > 80
- *  - perawatan: 40–80
- *  - kritis:    < 40
- */
-export function tierOf(percentage: number): HealthTier {
-  if (percentage > 80) return "sehat";
-  if (percentage >= 40) return "perawatan";
-  return "kritis";
-}
-
-export function tierLabel(tier: HealthTier): string {
-  switch (tier) {
-    case "sehat":
-      return "Sehat";
-    case "perawatan":
-      return "Perlu Perawatan";
-    case "kritis":
-      return "Kritis";
-  }
-}
+export { tierOf, tierLabel };
+export type { HealthTier };
 
 /** Rapikan teks AI: kumpulkan baris kosong yang bertumpuk maksimal dua. */
 export function cleanupText(text: string): string {

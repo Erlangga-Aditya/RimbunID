@@ -1,5 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
-import type { PlantAnalysisResult } from "@rimbunid/shared";
+import { PlantAnalysisResultSchema, type PlantAnalysisResult } from "@rimbunid/shared";
 
 /** Bentuk hasil setelah tersimpan: id & createdAt wajib terisi. */
 export type StoredResult = PlantAnalysisResult & { id: number; createdAt: number };
@@ -47,4 +47,34 @@ export async function saveHistory(result: PlantAnalysisResult): Promise<StoredRe
 export async function removeHistory(id: number): Promise<void> {
   const db = await getDb();
   await db.delete("history", id);
+}
+
+export async function clearHistory(): Promise<void> {
+  const db = await getDb();
+  await db.clear("history");
+}
+
+/** Impor riwayat dari berkas cadangan JSON; hanya item valid yang disimpan. */
+export async function importHistory(items: unknown[]): Promise<number> {
+  const validRecords: NewHistoryRecord[] = [];
+  for (const item of items) {
+    const parsed = PlantAnalysisResultSchema.safeParse(item);
+    if (!parsed.success) continue;
+    const { id: _id, ...rest } = parsed.data;
+    void _id;
+    validRecords.push({
+      ...rest,
+      createdAt: rest.createdAt ?? Date.now(),
+      imagePath: rest.imagePath ?? "",
+    });
+  }
+  if (validRecords.length === 0) return 0;
+
+  const db = await getDb();
+  const tx = db.transaction("history", "readwrite");
+  for (const record of validRecords) {
+    await tx.store.add(record);
+  }
+  await tx.done;
+  return validRecords.length;
 }

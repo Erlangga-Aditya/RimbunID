@@ -60,3 +60,16 @@ export async function analyzePlantImage(image: PreparedImage, signal?: AbortSign
   }
   throw new ApiError(code, message, response.status);
 }
+
+export interface ApiHealthStatus {
+  ok: boolean;
+  mock: boolean;
+}
+
+export async function checkApiHealth(signal?: AbortSignal): Promise<ApiHealthStatus> {
+  const response = await fetch(`${baseUrl()}/api/health`, { signal });
+  if (!response.ok) {
+    throw new Error(`Status ${response.status}`);
+  }
+  return (await response.json()) as ApiHealthStatus;
+}

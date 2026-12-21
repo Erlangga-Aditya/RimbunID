@@ -29,10 +29,20 @@ export function blobToDataUrl(blob: Blob): Promise<string> {
   });
 }
 
-export async function prepareImage(file: File | Blob): Promise<PreparedImage> {
+export interface PrepareImageOptions {
+  maxEdge?: number;
+  quality?: number;
+}
+
+export async function prepareImage(
+  file: File | Blob,
+  options: PrepareImageOptions = {},
+): Promise<PreparedImage> {
+  const maxEdge = options.maxEdge ?? MAX_IMAGE_EDGE;
+  const quality = options.quality ?? JPEG_QUALITY;
   const bitmap = await createImageBitmap(file);
   try {
-    const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(bitmap.width, bitmap.height));
+    const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
     const width = Math.max(1, Math.round(bitmap.width * scale));
     const height = Math.max(1, Math.round(bitmap.height * scale));
 
@@ -43,7 +53,7 @@ export async function prepareImage(file: File | Blob): Promise<PreparedImage> {
     }
     context.drawImage(bitmap, 0, 0, width, height);
 
-    const blob = await canvas.convertToBlob({ type: "image/jpeg", quality: JPEG_QUALITY });
+    const blob = await canvas.convertToBlob({ type: "image/jpeg", quality });
     return {
       blob,
       mimeType: "image/jpeg",

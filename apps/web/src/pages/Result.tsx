@@ -1,11 +1,15 @@
+import { useEffect, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { normalizeHealthStatus } from "@rimbunid/shared";
 import { useParams, useNavigate } from "react-router";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { tierOf } from "@/domain/health";
 import { Spinner } from "@/components/Spinner";
 import { SectionCard } from "@/components/SectionCard";
 import { BackIcon, BuildIcon, InfoIcon, SaveIcon, SearchIcon, ThumbUpIcon, WarningIcon } from "@/components/icons";
 import type { ResultCacheEntry } from "@/hooks/useAnalysis";
 import { useHistory } from "@/hooks/useHistory";
+import { useSettings } from "@/hooks/useSettings";
 
 const RESULT_NOT_FOUND = "HASIL_TIDAK_DITEMUKAN";
 
@@ -14,6 +18,8 @@ export function Result() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { saveMutation } = useHistory();
+  const { settings } = useSettings();
+  const autoSavedRef = useRef(false);
 
   const saved = saveMutation.isSuccess;
 
@@ -33,6 +39,23 @@ export function Result() {
 
   const result = resultQuery.data?.result;
   const imageDataUrl = resultQuery.data?.imageDataUrl;
+
+  useEffect(() => {
+    if (
+      settings.autoSaveHistory &&
+      result &&
+      result.id === undefined &&
+      !autoSavedRef.current &&
+      !saveMutation.isPending &&
+      !saveMutation.isSuccess
+    ) {
+      autoSavedRef.current = true;
+      saveMutation.mutate({
+        ...result,
+        imagePath: imageDataUrl ?? result.imagePath,
+      });
+    }
+  }, [settings.autoSaveHistory, result, imageDataUrl, saveMutation]);
 
   if (resultQuery.isLoading) {
     return (
@@ -56,6 +79,7 @@ export function Result() {
   }
 
   const tier = tierOf(result.healthPercentage);
+  const status = normalizeHealthStatus(result.healthStatus, result.healthPercentage);
 
   return (
     <div className="page">
@@ -69,6 +93,7 @@ export function Result() {
           <BackIcon />
         </button>
         <span className="topbar__title">Hasil Analisis</span>
+        <ThemeToggle />
         {!saved && result.id === undefined && (
           <button
             type="button"
@@ -98,7 +123,7 @@ export function Result() {
           <h2 className="result__name">{result.plantName}</h2>
 
           <div className="result__status">
-            <span className={`badge badge--${tier}`}>{result.healthStatus}</span>
+            <span className={`badge badge--${tier}`}>{status}</span>
             <span className="result__percentage">{result.healthPercentage}%</span>
           </div>
 

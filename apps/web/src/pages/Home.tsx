@@ -2,7 +2,10 @@ import { useRef, useState, type ChangeEvent } from "react";
 import { useNavigate } from "react-router";
 import { prepareImage } from "@/domain/image";
 import { CameraModal } from "@/components/CameraModal";
-import { CameraIcon, GalleryIcon, HistoryIcon, LeafIcon } from "@/components/icons";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { CameraIcon, GalleryIcon, HistoryIcon, LeafIcon, SettingsIcon } from "@/components/icons";
+import { useSettings } from "@/hooks/useSettings";
+import { getImagePreset } from "@/settings/settings";
 
 function isMobileDevice(): boolean {
   if (typeof navigator === "undefined") return false;
@@ -21,11 +24,12 @@ export function Home() {
   const galleryInputRef = useRef<HTMLInputElement>(null);
   const [prepareError, setPrepareError] = useState<string | null>(null);
   const [showCameraModal, setShowCameraModal] = useState(false);
+  const { settings } = useSettings();
 
   async function processFile(file: File) {
     setPrepareError(null);
     try {
-      const image = await prepareImage(file);
+      const image = await prepareImage(file, getImagePreset(settings.imageQuality));
       navigate("/preview", { state: { image } });
     } catch {
       setPrepareError("Gambar tidak dapat diproses. Gunakan foto berformat JPEG, PNG, atau WebP.");
@@ -51,6 +55,7 @@ export function Home() {
     <div className="page">
       <header className="topbar">
         <span className="topbar__title">RimbunID</span>
+        <ThemeToggle />
         <button
           type="button"
           className="topbar__action"
@@ -58,6 +63,14 @@ export function Home() {
           aria-label="Riwayat"
         >
           <HistoryIcon />
+        </button>
+        <button
+          type="button"
+          className="topbar__action"
+          onClick={() => navigate("/settings")}
+          aria-label="Pengaturan"
+        >
+          <SettingsIcon />
         </button>
       </header>
 

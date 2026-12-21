@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { listHistory, removeHistory, saveHistory } from "./history";
+import { clearHistory, importHistory, listHistory, removeHistory, saveHistory } from "./history";
 import type { PlantAnalysisResult } from "@rimbunid/shared";
 
 function makeResult(name: string): PlantAnalysisResult {
@@ -46,5 +46,23 @@ describe("layanan riwayat (IndexedDB)", () => {
     const b = await saveHistory(makeResult("B"));
     await removeHistory(a.id);
     expect(await listHistory()).toEqual([b]);
+  });
+
+  it("clearHistory menghapus semua entri", async () => {
+    await saveHistory(makeResult("A"));
+    await saveHistory(makeResult("B"));
+    await clearHistory();
+    expect(await listHistory()).toEqual([]);
+  });
+
+  it("importHistory memvalidasi dan menyimpan entri valid", async () => {
+    const count = await importHistory([
+      makeResult("Mangga"),
+      null,
+      123,
+    ]);
+    expect(count).toBe(1);
+    const rows = await listHistory();
+    expect(rows.map((r) => r.plantName)).toEqual(["Mangga"]);
   });
 });

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeHealthStatus } from "./health.js";
 
 /**
  * Skema hasil analisis tanaman — SATU sumber kebenaran.
@@ -17,7 +18,12 @@ export const PlantAnalysisResultSchema = z.object({
   /** Id lokal riwayat — diisi oleh klien setelah disimpan. */
   id: z.number().int().positive().optional(),
   plantName: z.string().min(1).catch("Tidak diketahui"),
-  healthStatus: z.string().min(1).catch("Tidak diketahui"),
+  healthStatus: z
+    .string()
+    .min(1)
+    .nullish()
+    .transform((value) => value?.trim() || null)
+    .catch(null),
   /** Bilang bulat 0–100; nilai tak valid difallback ke 0. */
   healthPercentage: z.coerce.number().min(0).max(100).transform((v) => Math.round(v)).catch(0),
   summary: z.string().catch(""),
@@ -29,7 +35,11 @@ export const PlantAnalysisResultSchema = z.object({
   imagePath: z.string().optional(),
   /** Timestamp unix ms — diisi oleh klien. */
   createdAt: z.number().int().optional(),
-});
+  })
+  .transform((value) => ({
+    ...value,
+    healthStatus: normalizeHealthStatus(value.healthStatus, value.healthPercentage),
+  }));
 
 export type PlantAnalysisResult = z.infer<typeof PlantAnalysisResultSchema>;
 
@@ -80,3 +90,15 @@ Berikan jawaban HANYA dalam format JSON murni dengan field:
   "treatmentSteps": "Langkah penanganan",
   "careTips": "Tips perawatan"
 }`;
+
+/** Ringkasan cepat untuk versi prompt; cache otomatis berubah bila prompt berubah. */
+function hashText(value: string): string {
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, "0");
+}
+
+export const PROMPT_VERSION = `fnv1a-${hashText(PLANT_ANALYSIS_PROMPT)}`;

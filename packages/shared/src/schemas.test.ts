@@ -27,7 +27,7 @@ describe("PlantAnalysisResultSchema", () => {
   it("memberi fallback saat field wajib hilang", () => {
     const out = PlantAnalysisResultSchema.parse({});
     expect(out.plantName).toBe("Tidak diketahui");
-    expect(out.healthStatus).toBe("Tidak diketahui");
+    expect(out.healthStatus).toBe("Perlu Perawatan");
     expect(out.healthPercentage).toBe(0);
     expect(out.summary).toBe("");
   });

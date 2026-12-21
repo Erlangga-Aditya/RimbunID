@@ -6,18 +6,19 @@ import { History } from "./pages/History";
 import { NotFound } from "./pages/NotFound";
 import { Preview } from "./pages/Preview";
 import { Result } from "./pages/Result";
-import { Splash } from "./pages/Splash";
+import { Settings } from "./pages/Settings";
 
 export function App() {
   return (
     <ErrorBoundary>
       <PwaUpdateBanner />
       <Routes>
-        <Route path="/" element={<Splash />} />
+        <Route path="/" element={<Home />} />
         <Route path="/home" element={<Home />} />
         <Route path="/preview" element={<Preview />} />
         <Route path="/result/:hash" element={<Result />} />
         <Route path="/history" element={<History />} />
+        <Route path="/settings" element={<Settings />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </ErrorBoundary>
