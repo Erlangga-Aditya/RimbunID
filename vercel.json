@@ -5,7 +5,11 @@
       "root": "apps/api",
       "framework": "fastify",
       "buildCommand": "pnpm --filter @rimbunid/shared build && pnpm build",
-      "maxDuration": 60
+      "functions": {
+        "**/*.{ts,js}": {
+          "maxDuration": 60
+        }
+      }
     },
     "web": {
       "root": "apps/web",
